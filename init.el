@@ -11780,6 +11780,7 @@ and switched to with no user input required."
 (when (or (memq my-curr-computer '(;; mac-mini-m1-2021
                                    wild-dog
                                    ;; work-laptop-2019
+                                   work-laptop-2025
                                    ;; work-laptop-mac
                                    ))
           ;; on mac load everything when GUI mode.

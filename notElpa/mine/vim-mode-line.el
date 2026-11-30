@@ -16,6 +16,22 @@
 (defvar vim-mode-line-original-format mode-line-format
   "Stores the original mode line format.")
 
+(defcustom vim-mode-line-print-buff-name-p t
+  "When t print the buffer name on buffer switch.
+But only if there is only 1 window as the mode line is visible otherwise.")
+
+(defun vim-mode-line-print-buff-name (frame)
+  "Print the buffer name on buffer switch.
+But only if there is only 1 window as the mode line is visible otherwise.
+
+FRAME is required for inclusion in `window-buffer-change-functions'. The arg
+of this fn is supposedly a window according to the docs, but is a frame in my
+testing."
+  (when (and vim-mode-line-print-buff-name-p
+             (= (length (window-list)) 1))
+    ;; (print (framep frame))
+    (message (buffer-name))))
+
 
 (defun vim-mode-line-hide-when-single-buffer ()
   "Hide the mode line if only one window is visible, otherwise show it."
@@ -40,13 +56,20 @@
 
   ;; TODO: see NEWS.27 for Window change function info. use a finer grained hook(s) if possible to reduce
   ;; uneccesary runs.
-  )
+
+  (when vim-mode-line-print-buff-name-p
+    (add-hook 'window-buffer-change-functions #'vim-mode-line-print-buff-name)
+    ;; (add-hook 'window-selection-change-functions #'vim-mode-line-print-buff-name)
+    ))
 
 (defun vim-mode-line-disable ()
   "Remove the hook(s) which hide/show the mode line.
 Also restore the mode line in all buffers."
   ;; (remove-hook 'window-state-change-hook #'vim-mode-line-hide-when-single-buffer)
   (remove-hook 'window-configuration-change-hook #'vim-mode-line-hide-when-single-buffer)
+
+  (remove-hook 'window-buffer-change-functions #'vim-mode-line-print-buff-name)
+  ;; (remove-hook 'window-selection-change-functions #'vim-mode-line-print-buff-name)
 
   (cl-loop for b in (buffer-list)
            do

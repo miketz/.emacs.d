@@ -302,7 +302,7 @@ Example:
                                    ;; :slant italic
                                    )))
    ;; `(font-lock-punctuation-face ((,class nil))) ;treesit
-   `(font-lock-bracket-face ((,class :foreground ,dim-2))) ;treesit, focus-dark
+   `(font-lock-bracket-face ((,class :foreground ,dim+1))) ;treesit, focus-dark
    `(font-lock-delimiter-face ((,class :foreground ,dim+1))) ;treesit, focus-dark
    `(font-lock-escape-face ((,class :foreground "hot pink")))
    ;; `(font-lock-misc-punctuation-face) ;treesit

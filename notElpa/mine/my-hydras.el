@@ -423,10 +423,12 @@ _q_, _C-g_: quit"
 
 (defhydra my-fugitive-branch-hydra (:color blue :hint nil)
   "
+_l_: list branches
 _p_: push new branch to remote
 _d_: delete branch on remote
 _r_: prune remote tracking branches. (clean up, can do reguarly)
 _q_, _C-g_: quit"
+  ("l" fugitive-branch-list)
   ("p" fugitive-branch-push-new)
   ("d" fugitive-branch-delete-on-remote)
   ("r" fugitive-branch-delete-remote-tracking)

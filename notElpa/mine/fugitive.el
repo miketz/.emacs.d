@@ -1521,6 +1521,14 @@ Mostly just to support key binds."
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;; branch stuff
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(defun fugitive-branch-list ()
+  "Branch list command with more info displayed."
+  (interactive)
+  (fugitive-shell-command
+   "git branch -vv " nil
+   t ;force read to allow more options like (--all, -r) to be entered
+   ))
+
 (defun fugitive-trim-remote (long-branch-name)
   "Helper fn.  Trim origin/ prefix from a full remote branch name."
   (string-join (cdr (string-split long-branch-name "/")) "/"))

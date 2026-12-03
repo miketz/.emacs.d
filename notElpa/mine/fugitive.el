@@ -334,7 +334,10 @@ STOP-ECHO will prevent echoing cmd in the minibuffer when t."
                                               (toggle-truncate-lines)))
 
                                            (branch-p (when fugitive-colorize-buffer-p
-                                                       (xterm-color-colorize-buffer)))
+                                                       (xterm-color-colorize-buffer))
+                                                     ;; turn off word wrap
+                                                     (unless truncate-lines
+                                                       (toggle-truncate-lines)))
 
                                            (diff-p (when fugitive-turn-on-diff-mode-p
                                                      (diff-mode))

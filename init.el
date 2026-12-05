@@ -8678,8 +8678,13 @@ vanilla javascript buffers."
 
 (global-set-key (kbd "C-M-h") #'my-scroll-right)
 (global-set-key (kbd "C-M-l") #'my-scroll-left)
+;; on mac C-M-h is used by rectangles widow manager so have alternate bindings
+(global-set-key (kbd "M-H") #'my-scroll-right)
+(global-set-key (kbd "M-L") #'my-scroll-left)
 ;; TODO: rebind `mark-defun' (kbd "C-M-h")
 ;; TODO: rebind `reposition-window' (kbd "C-M-l")
+
+
 
 ;;;----------------------------------------------------------------------------
 ;;; css-mode

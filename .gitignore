@@ -54,3 +54,4 @@ network-security.data
 # git clone projects. not tracking commit id via git submodules
 /notElpaYolo/
 /notElpa/malyon-files/*.z*
+emeld-recent.eld

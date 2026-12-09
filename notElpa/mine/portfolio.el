@@ -232,32 +232,43 @@ is contained within the AMT value. Does not sell at all if AMT is positive.
 If AMT negative the sells will be exactly AMT, not more."
 
   ;; 1. calculate a full rebalance via `balance'.
-  (let* ((bal (balance des-alloc cur-alloc)))
+  (let* ((bal (balance des-alloc cur-alloc))
+         (sum-overweight (apply #'+
+                                (mapcar (lambda (b)
+                                          (let ((amt (cl-second b)))
+                                            (if (< amt 0) ;negative (ie to sell overweight)
+                                                (* -1 amt) ; flip to positive
+                                              0)))
+                                        bal)))
+         ;; always the same absolute val as sum-overweight. making separate var to clarify intent in calcs
+         (sum-underweight sum-overweight)
+         (sell-lst '()))
     ;; 2. sort bal by relative overweightness. most overweight fund will be first.
     ;; ie first in line for selling
     (setq bal (cl-sort bal (lambda (a b)
                              (let ((a-val (nth 2 a))
                                    (b-val (nth 2 b)))
                                (> a-val b-val)))))
-    bal
-    ;; TODO: implement fully. For now can use the sorted bal as a guide
-    ;; on which stock gets prio for sell/buy (ie most over/under weight).
-    ;; (let ((to-buy '())
-    ;;       (amt-rem amt))
-    ;;   (cl-loop for x in bal do
-    ;;            (let ((tick (nth 0 x))
-    ;;                  (to-sell (nth 1 x)))
-    ;;              (if (< amt-rem to-sell)
-    ;;                  (progn
-    ;;                    (push `(,tick ,to-sell) to-buy)
-    ;;                    (cl-incf amt-rem to-sell))
-    ;;                (progn ;; else
-    ;;                  (push `(,tick ,amt-rem) to-buy)
-    ;;                  (cl-incf amt-rem amt-rem)))))
-    ;;   ;; final output
-    ;;   `(:full-rebalance ,bal
-    ;;                     :to-buy ,to-buy))
-    ))
+    ;; 3. if sell amt (negative) is contained within sum-overweight. sell only from overweight funds
+    (if (and (< amt 0) ;negative is sell
+             (< (* -1 amt) sum-overweight)) ;contained
+      (cl-loop for b in bal
+               do
+               (let ((tick (cl-first b))
+                     (sell-amt (cl-second b)))
+                 (when (< sell-amt 0) ; sells only (negative)
+                   ;; fund-sell-amt = (* withdrawl-amt (/ fund-Overweight
+                   ;;                                     sum-overweight) )
+                   (push `(,tick ,(round-to (* (* -1 amt) (/ (* -1 sell-amt) sum-overweight))
+                                            2))
+                         sell-lst))))
+      )
+    ;; 4. TODO handle uncontained sell. And contained/uncontained buys
+    ;; output
+    `(:bal ,bal
+           :sum-overweight ,sum-overweight
+           :sum-underweight ,sum-underweight
+           :sell-lst ,sell-lst)))
 
 (defun weighted-er (port)
   "Calculate the weighted expense ratio of the entire portfolio."

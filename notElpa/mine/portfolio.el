@@ -244,6 +244,8 @@ If AMT negative the sells will be exactly AMT, not more."
                                         bal)))
          ;; always the same absolute val as sum-overweight. making separate var to clarify intent in calcs
          (sum-underweight sum-overweight)
+         (sell-contained-p (and sellp (< (* -1 amt) sum-overweight)))
+         (buy-contained-p (and buyp (< amt sum-underweight)))
          (sell-lst '()))
     ;; GUARD; can't buy/sell 0
     (when (= amt 0)
@@ -258,19 +260,17 @@ If AMT negative the sells will be exactly AMT, not more."
                                    (b-val (nth 2 b)))
                                (> a-val b-val)))))
     ;; 3. if sell amt (negative) is contained within sum-overweight. sell only from overweight funds
-    (if (and (< amt 0) ;negative is sell
-             (< (* -1 amt) sum-overweight)) ;contained
-      (cl-loop for b in bal
-               do
-               (let ((tick (cl-first b))
-                     (sell-amt (cl-second b)))
-                 (when (< sell-amt 0) ; sells only (negative)
-                   ;; fund-sell-amt = (* withdrawl-amt (/ fund-Overweight
-                   ;;                                     sum-overweight) )
-                   (push `(,tick ,(round-to (* (* -1 amt) (/ (* -1 sell-amt) sum-overweight))
-                                            2))
-                         sell-lst))))
-      )
+    (if sell-contained-p
+        (cl-loop for b in bal
+                 do
+                 (let ((tick (cl-first b))
+                       (sell-amt (cl-second b)))
+                   (when (< sell-amt 0) ; sells only (negative)
+                     ;; fund-sell-amt = (* withdrawl-amt (/ fund-Overweight
+                     ;;                                     sum-overweight) )
+                     (push `(,tick ,(round-to (* (* -1 amt) (/ (* -1 sell-amt) sum-overweight))
+                                              2))
+                           sell-lst)))))
     ;; 4. TODO handle uncontained sell. And contained/uncontained buys
     ;; output
     `(:bal ,bal

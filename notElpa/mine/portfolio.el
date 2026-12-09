@@ -219,7 +219,7 @@ CUR-ALLOC is list of (sym amt) pairs; you must manully populate the currrent amo
 
 ;; 5. Extra insight: the minimum cash needed to perfectly rebalance without selling is max(cvᵢ / wᵢ) − V. Below that amount, perfect buy-only rebalancing is mathematically impossible.
 
-(defun buy-or-sell (des-alloc cur-alloc amt)
+(cl-defun buy-or-sell (des-alloc cur-alloc amt)
   "Calculate how much of each ticker to buy sell.
 Postive AMT means buy. Negative AMT means sell.
 Spreads AMT among tickers to bring them closer to target allocs.
@@ -233,6 +233,8 @@ If AMT negative the sells will be exactly AMT, not more."
 
   ;; 1. calculate a full rebalance via `balance'.
   (let* ((bal (balance des-alloc cur-alloc))
+         (sellp (< amt 0))
+         (buyp (> amt 0))
          (sum-overweight (apply #'+
                                 (mapcar (lambda (b)
                                           (let ((amt (cl-second b)))
@@ -243,6 +245,12 @@ If AMT negative the sells will be exactly AMT, not more."
          ;; always the same absolute val as sum-overweight. making separate var to clarify intent in calcs
          (sum-underweight sum-overweight)
          (sell-lst '()))
+    ;; GUARD; can't buy/sell 0
+    (when (= amt 0)
+      (let ((msg "Abort: can't buy/sell 0"))
+        (message msg)
+        (cl-return-from buy-or-sell msg)))
+
     ;; 2. sort bal by relative overweightness. most overweight fund will be first.
     ;; ie first in line for selling
     (setq bal (cl-sort bal (lambda (a b)

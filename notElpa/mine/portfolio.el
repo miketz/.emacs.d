@@ -246,7 +246,8 @@ If AMT negative the sells will be exactly AMT, not more."
          (sum-underweight sum-overweight)
          (sell-contained-p (and sellp (< (* -1 amt) sum-overweight)))
          (buy-contained-p (and buyp (< amt sum-underweight)))
-         (sell-lst '()))
+         (sell-lst '())
+         (buy-lst '()))
     ;; GUARD; can't buy/sell 0
     (when (= amt 0)
       (let ((msg "Abort: can't buy/sell 0"))
@@ -259,24 +260,45 @@ If AMT negative the sells will be exactly AMT, not more."
                              (let ((a-val (nth 2 a))
                                    (b-val (nth 2 b)))
                                (> a-val b-val)))))
-    ;; 3. if sell amt (negative) is contained within sum-overweight. sell only from overweight funds
-    (if sell-contained-p
-        (cl-loop for b in bal
-                 do
-                 (let ((tick (cl-first b))
-                       (sell-amt (cl-second b)))
-                   (when (< sell-amt 0) ; sells only (negative)
-                     ;; fund-sell-amt = (* withdrawl-amt (/ fund-Overweight
-                     ;;                                     sum-overweight) )
-                     (push `(,tick ,(round-to (* (* -1 amt) (/ (* -1 sell-amt) sum-overweight))
-                                              2))
-                           sell-lst)))))
-    ;; 4. TODO handle uncontained sell. And contained/uncontained buys
-    ;; output
-    `(:bal ,bal
+    (cond
+     ;; 3-a. if sell amt (negative) is contained within sum-overweight. sell only from overweight funds
+     (sell-contained-p
+      (cl-loop for b in bal
+               do
+               (let ((tick (cl-first b))
+                     (sell-amt (cl-second b)))
+                 (when (< sell-amt 0) ; sells only (negative)
+                   ;; fund-sell-amt = (* withdrawl-amt (/ fund-Overweight
+                   ;;                                     sum-overweight) )
+                   (push `(,tick ,(round-to (* (* -1 amt) (/ (* -1 sell-amt) sum-overweight))
+                                            2))
+                         sell-lst)))))
+     ;; 3-b. sel amt (negative) overflows the combined overweight amounts of all funds.
+     (sellp
+      ;; TODO: implement
+      )
+     ;; 3-c. buy amt (positive) is contained withint sum-underweight. buy only the underweight funds.
+     (buy-contained-p
+      (cl-loop for b in bal
+               do
+               (let ((tick (cl-first b))
+                     (buy-amt (cl-second b)))
+                 (when (> buy-amt 0) ; buys only (postive)
+                   ;; fund-buy-amt = (* deposit-amt (/ fund-underweight
+                   ;;                                  sum-underweight) )
+                   (push `(,tick ,(round-to (* amt (/ buy-amt sum-underweight))
+                                            2))
+                         buy-lst)))))
+     ;; 3-d. buy amt (positive) overflows the combined underweight amounts of all funds.
+     (buyp
+      ;; TODO: implement
+      ))
+    ;; 4. output
+    `(:full-rebalance ,bal
            :sum-overweight ,sum-overweight
            :sum-underweight ,sum-underweight
-           :sell-lst ,sell-lst)))
+           :sell-lst ,sell-lst
+           :buy-lst ,buy-lst)))
 
 (defun weighted-er (port)
   "Calculate the weighted expense ratio of the entire portfolio."

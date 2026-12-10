@@ -3366,9 +3366,18 @@ Inserts a new line and the beginning and end with text values:
      '(("\\<\\(return\\|break\\|continue\\|goto\\)\\>"
         1 'my-jump-face prepend)))
     (font-lock-add-keywords
+     'csharp-mode
+     '(("\\<\\(await\\)\\>"
+        1 'my-await-face prepend)))
+
+    (font-lock-add-keywords
      'csharp-ts-mode
      '(("\\<\\(return\\|break\\|continue\\|goto\\)\\>"
-        1 'my-jump-face prepend))))
+        1 'my-jump-face prepend)))
+    (font-lock-add-keywords
+     'csharp-ts-mode
+     '(("\\<\\(await\\)\\>"
+        1 'my-await-face prepend))))
 
   (defun my-csharp-new-proj ()
     "Initialize a new C# project in a folder.
@@ -10517,6 +10526,13 @@ Values: lsp, citre, nil")
     (((class color) (background dark))
      :foreground "#C84040"))
   "Face jumping keywords. break, continue, goto, etc..")
+
+(defface my-await-face
+  '((((class color) (background light))
+     :foreground "purple")
+    (((class color) (background dark))
+     :foreground "purple"))
+  "Face for await keyword.")
 
 
 (with-eval-after-load 'go-ts-mode

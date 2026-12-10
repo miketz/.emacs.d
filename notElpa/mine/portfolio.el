@@ -244,8 +244,8 @@ If AMT negative the sells will be exactly AMT, not more."
                                         bal)))
          ;; always the same absolute val as sum-overweight. making separate var to clarify intent in calcs
          (sum-underweight sum-overweight)
-         (sell-contained-p (and sellp (< (* -1 amt) sum-overweight)))
-         (buy-contained-p (and buyp (< amt sum-underweight)))
+         (sell-contained-p (and sellp (<= (* -1 amt) sum-overweight)))
+         (buy-contained-p (and buyp (<= amt sum-underweight)))
          (sell-lst '())
          (buy-lst '()))
     ;; GUARD; can't buy/sell 0
